@@ -78,11 +78,11 @@ class VersionCheck {
   > = {
     [ChainClient.serviceName]: {
       minimal: 230000,
-      maximal: 310100,
+      maximal: 310200,
     },
     [ClnClient.serviceName]: {
       minimal: '26.04',
-      maximal: '26.06.9',
+      maximal: '26.06.10',
     },
     [ClnClient.serviceNameHold]: {
       minimal: '0.3.0',
@@ -90,7 +90,7 @@ class VersionCheck {
     },
     [LndClient.serviceName]: {
       minimal: '0.19.0',
-      maximal: '0.21.4',
+      maximal: '0.21.8',
     },
   };
 

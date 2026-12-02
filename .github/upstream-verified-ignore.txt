@@ -16,3 +16,11 @@ e8f9adcc rebranding
 ebaebc5f rebranding
 82bee9ba API docs link
 0f75a4f5 README
+
+# SatsRouting, reviewed 2026-12-02
+e29b2efb LND maximal 0.21.5: superseded by 0.21.8
+5d859ec6 LND maximal 0.21.6: superseded by 0.21.8
+d98dbed2 LND maximal 0.21.8: same as ours, under another title
+2ba26c33 reverse CLTV buffer 25 blocks: superseded by the 60 block buffer and HTLC expiry check
+be0f65af reverse CLTV buffer 25 blocks: superseded by the 60 block buffer and HTLC expiry check
+6bd7f8e9 their log policy and security contact
