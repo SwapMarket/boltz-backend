@@ -82,7 +82,7 @@ class VersionCheck {
     },
     [ClnClient.serviceName]: {
       minimal: '26.04',
-      maximal: '26.06.10',
+      maximal: '26.12',
     },
     [ClnClient.serviceNameHold]: {
       minimal: '0.3.0',
