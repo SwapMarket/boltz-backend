@@ -375,10 +375,7 @@ class LndClient extends BaseClient<EventTypes> implements LightningClient {
 
       const stream = this.router!.trackPaymentV2(request, this.meta);
 
-      const endStream = () => {
-        stream.removeAllListeners();
-        stream.destroy();
-      };
+      const endStream = () => LndClient.closeStream(stream);
 
       stream.on('data', (response: lndrpc.Payment) => {
         endStream();
@@ -428,8 +425,7 @@ class LndClient extends BaseClient<EventTypes> implements LightningClient {
       stream.on('data', (response: lndrpc.Payment) => {
         switch (response.status) {
           case lndrpc.Payment_PaymentStatus.SUCCEEDED:
-            stream.removeAllListeners();
-            stream.destroy();
+            LndClient.closeStream(stream);
             resolve({
               feeMsat: fromProtoInt(response.feeMsat),
               preimage: getHexBuffer(response.paymentPreimage),
@@ -437,21 +433,18 @@ class LndClient extends BaseClient<EventTypes> implements LightningClient {
             return;
 
           case lndrpc.Payment_PaymentStatus.FAILED:
-            stream.removeAllListeners();
-            stream.destroy();
+            LndClient.closeStream(stream);
             reject(response.failureReason);
             break;
         }
       });
 
       stream.on('end', () => {
-        stream.removeAllListeners();
-        stream.destroy();
+        LndClient.closeStream(stream);
       });
 
       stream.on('error', (error) => {
-        stream.removeAllListeners();
-        stream.destroy();
+        LndClient.closeStream(stream);
         reject(error);
       });
     });
@@ -857,10 +850,7 @@ class LndClient extends BaseClient<EventTypes> implements LightningClient {
       this.meta,
     );
 
-    const deleteSubscription = () => {
-      invoiceSubscription.removeAllListeners();
-      invoiceSubscription.destroy();
-    };
+    const deleteSubscription = () => LndClient.closeStream(invoiceSubscription);
 
     invoiceSubscription
       .on('data', (invoice: lndrpc.Invoice) => {
@@ -894,6 +884,18 @@ class LndClient extends BaseClient<EventTypes> implements LightningClient {
         );
         deleteSubscription();
       });
+  };
+
+  /**
+   * Stops a server stream for good. Removing the listeners alone leaves the
+   * call open, and when it later ends with an error, like when the
+   * connection drops or the call is cancelled, an "error" event without a
+   * listener crashes the process.
+   */
+  private static closeStream = (stream: ClientReadableStream<unknown>) => {
+    stream.removeAllListeners();
+    stream.on('error', () => {});
+    stream.cancel();
   };
 
   private static routingHintsToGrpc = (
