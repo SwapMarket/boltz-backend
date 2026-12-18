@@ -663,7 +663,7 @@ class LndClient extends BaseClient<EventTypes> implements LightningClient {
       addr: address,
       amount: toProtoInt(amount),
       label,
-      satPerByte: toOptionalProtoInt(satPerByte),
+      satPerVbyte: toOptionalProtoInt(satPerByte),
     });
 
     return this.unaryLightningCall<
@@ -688,7 +688,7 @@ class LndClient extends BaseClient<EventTypes> implements LightningClient {
       addr: address,
       sendAll: true,
       label,
-      satPerByte: toOptionalProtoInt(satPerByte),
+      satPerVbyte: toOptionalProtoInt(satPerByte),
     });
 
     return this.unaryLightningCall<
@@ -753,7 +753,7 @@ class LndClient extends BaseClient<EventTypes> implements LightningClient {
       private: privateChannel,
       nodePubkeyString: pubKey,
       localFundingAmount: toProtoInt(fundingAmount),
-      satPerByte: toProtoInt(satPerByte),
+      satPerVbyte: toProtoInt(satPerByte),
     };
 
     return this.unaryLightningCall<

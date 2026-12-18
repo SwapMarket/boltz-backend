@@ -1,4 +1,6 @@
 import * as grpc from '@grpc/grpc-js';
+import { hexToBytes } from '@noble/hashes/utils.js';
+import { Transaction as ScureTransaction } from '@scure/btc-signer';
 import { randomBytes } from 'crypto';
 import { readFileSync } from 'fs';
 import Logger from '../../../lib/Logger';
@@ -271,6 +273,31 @@ describe('LndClient', () => {
 
       expect(transaction).not.toBeUndefined();
       expect(transaction!.label).toEqual(label);
+    });
+
+    test('should send with the requested fee rate', async () => {
+      const satPerVbyte = 7;
+      const { address } = await bitcoinLndClient.newAddress();
+      const { txid } = await bitcoinLndClient.sendCoins(
+        address,
+        100_000,
+        satPerVbyte,
+        'test sendCoins fee rate',
+      );
+
+      const { transactions } = await bitcoinLndClient.getOnchainTransactions(0);
+      const transaction = transactions.find((tx) => tx.txHash === txid)!;
+      const vsize = ScureTransaction.fromRaw(hexToBytes(transaction.rawTxHex), {
+        allowUnknownOutputs: true,
+      }).vsize;
+
+      // LND may round the fee slightly
+      expect(Number(transaction.totalFees)).toBeGreaterThanOrEqual(
+        vsize * satPerVbyte - 5,
+      );
+      expect(Number(transaction.totalFees)).toBeLessThanOrEqual(
+        vsize * satPerVbyte + 5,
+      );
     });
   });
 
